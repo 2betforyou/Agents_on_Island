@@ -4,7 +4,7 @@
 
 ### Your terminal, one shortcut away.
 
-Open a terminal from your Mac’s menu bar and get straight to work with Codex, Claude Code, or Gemini CLI. Press **Control + Option + Space** to bring your workspace forward, then tuck it away while your agents keep working.
+Open a terminal from your Mac’s menu bar and get straight to work with Codex, Claude Code, or Gemini CLI. Press **Control + Option + Space** or **click the notch** to open your workspace, then tuck it away while your agents keep working.
 
 [![Open the workspace, ask Claude Code a question, and read its reply in the embedded terminal](docs/images/workspace-demo.gif)](docs/images/demos/workspace.mp4)
 

@@ -4,7 +4,7 @@
 
 ### 터미널이 필요할 때, 단축키 한 번.
 
-Mac 메뉴바에서 터미널을 바로 열고 Codex, Claude Code, Gemini CLI와 작업하세요. **Control + Option + Space**로 작업 화면을 꺼내고, 에이전트가 일하는 동안 다시 접어 두면 됩니다.
+Mac 메뉴바에서 터미널을 바로 열고 Codex, Claude Code, Gemini CLI와 작업하세요. **Control + Option + Space**를 누르거나 **노치를 클릭**해 작업 화면을 열고, 에이전트가 일하는 동안 다시 접어 두면 됩니다.
 
 [![작업 화면을 열어 Claude Code에 질문하고 내장 터미널에서 답변받는 모습](docs/images/workspace-demo.gif)](docs/images/demos/workspace.mp4)
 
