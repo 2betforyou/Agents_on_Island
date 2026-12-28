@@ -176,26 +176,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func positionPanel() {
         let target = model.preferredDisplay == "pointer"
             ? NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) }
-            : NSScreen.screens.first { $0.safeAreaInsets.top > 0 }
+            : NSScreen.screens.first { $0.safeAreaInsets.top > 0 || hasDynamicIsland($0) }
         guard let target = target ?? NSScreen.main ?? NSScreen.screens.first else { return }
         screen = target
         model.displayName = target.localizedName
         let notch = target.safeAreaInsets.top
-        model.hasPhysicalNotch = notch > 0
+        model.hasPhysicalNotch = notch > 0 || hasDynamicIsland(target)
         model.notchHeight = IslandMetrics.compactHeight
         let physicalWidth: CGFloat
-        if let left = target.auxiliaryTopLeftArea, let right = target.auxiliaryTopRightArea, notch > 0 {
+        if let left = target.auxiliaryTopLeftArea, let right = target.auxiliaryTopRightArea, model.hasPhysicalNotch {
             physicalWidth = max(0, right.minX - left.maxX)
         } else { physicalWidth = 110 }
         model.compactWidth = physicalWidth + 100
-        model.physicalNotchWidth = notch > 0 ? physicalWidth : 0
-        let availableHeight = IslandGeometry.topEdge(screen: target.frame, visible: target.visibleFrame, safeAreaTop: notch) - target.visibleFrame.minY
+        model.physicalNotchWidth = model.hasPhysicalNotch ? physicalWidth : 0
+        let layoutInset = layoutSafeAreaTop(target)
+        model.compactTopInset = IslandGeometry.topEdge(screen: target.frame, visible: target.visibleFrame, safeAreaTop: layoutInset)
+            - IslandGeometry.topEdge(screen: target.frame, visible: target.visibleFrame, safeAreaTop: 0)
+        let availableHeight = IslandGeometry.topEdge(screen: target.frame, visible: target.visibleFrame, safeAreaTop: layoutInset) - target.visibleFrame.minY
         let fitted = model.terminalSize.fitted(to: target.frame.size)
         model.panelWidth = fitted.width
         model.panelHeight = min(fitted.height, max(0, availableHeight - IslandMetrics.shadowInset))
-        let hostFrame = IslandGeometry.hostFrame(screen: target.frame, visible: target.visibleFrame, safeAreaTop: notch,
+        let hostFrame = IslandGeometry.hostFrame(screen: target.frame, visible: target.visibleFrame, safeAreaTop: layoutInset,
                                                content: CGSize(width: model.panelWidth, height: model.hostHeight))
         if panel.frame != hostFrame { panel.setFrame(hostFrame, display: true) }
+    }
+    private func hasDynamicIsland(_ screen: NSScreen) -> Bool {
+        guard let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else { return false }
+        return MacDisplayHardware.hasDynamicIsland(model: MacDisplayHardware.modelIdentifier,
+                                                   builtIn: CGDisplayIsBuiltin(number.uint32Value) != 0)
+    }
+    private func layoutSafeAreaTop(_ screen: NSScreen) -> CGFloat {
+        hasDynamicIsland(screen) ? 0 : screen.safeAreaInsets.top
     }
     private var pointerInterval: TimeInterval = 0
     /// Re-arms the pointer timer only when the rate changes; a small tolerance lets macOS
@@ -228,8 +239,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
            let pointerScreen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }), pointerScreen != screen {
             positionPanel(); screen = self.screen ?? screen
         }
-        let rect = IslandGeometry.surfaceFrame(screen: screen.frame, visible: screen.visibleFrame, safeAreaTop: screen.safeAreaInsets.top,
-                                              size: CGSize(width: model.islandWidth, height: model.islandHeight)).offsetBy(dx: model.islandOffsetX, dy: 0)
+        let rect = IslandGeometry.surfaceFrame(screen: screen.frame, visible: screen.visibleFrame, safeAreaTop: layoutSafeAreaTop(screen),
+                                              size: CGSize(width: model.islandWidth, height: model.islandHeight)).offsetBy(dx: model.islandOffsetX, dy: model.phase == .closed ? -model.compactTopInset : 0)
         let inside: Bool
         let pointer = NSEvent.mouseLocation
         if model.phase == .closed {
@@ -237,8 +248,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             inside = target.inside
             if inside, model.previewAgent != target.agent { model.previewAgent = target.agent }
         } else {
-            let closedRect = IslandGeometry.surfaceFrame(screen: screen.frame, visible: screen.visibleFrame, safeAreaTop: screen.safeAreaInsets.top,
-                                                        size: CGSize(width: model.closedWidth, height: model.closedHeight))
+            let closedRect = IslandGeometry.surfaceFrame(screen: screen.frame, visible: screen.visibleFrame, safeAreaTop: layoutSafeAreaTop(screen),
+                                                        size: CGSize(width: model.closedWidth, height: model.closedHeight)).offsetBy(dx: 0, dy: -model.compactTopInset)
             let overCenter = model.phase == .preview && model.isOverCenterIsland(pointer, in: closedRect)
             let neighbor = model.phase == .preview && !overCenter ? model.presentedAgentIslandFrames(in: closedRect).first {
                 $0.kind != model.previewAgent && $0.kind != model.centeredAgentKind

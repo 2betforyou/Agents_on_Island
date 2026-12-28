@@ -3,6 +3,16 @@ import Testing
 @testable import NotchAgent
 
 struct IslandGeometryTests {
+    @Test("Dynamic Island models affect only their built-in display")
+    func dynamicIslandModels() {
+        for model in ["Mac17,10", "Mac17,11", "Mac17,12", "Mac17,13"] {
+            #expect(MacDisplayHardware.hasDynamicIsland(model: model, builtIn: true))
+            #expect(!MacDisplayHardware.hasDynamicIsland(model: model, builtIn: false))
+        }
+        for model in ["Mac17,9", "Mac18,1", "", "Mac99,1"] {
+            #expect(!MacDisplayHardware.hasDynamicIsland(model: model, builtIn: true))
+        }
+    }
     @Test("Each agent has a separate frame and the camera gap never receives clicks")
     @MainActor func separateAgentFrames() throws {
         let suite = "NotchAgent.SeparateIslands." + UUID().uuidString
@@ -119,16 +129,16 @@ struct IslandGeometryTests {
             #expect(rect.maxX <= screen.frame.maxX)
         }
     }
-    @Test("Small islands are vertically centered in the menu bar", arguments: [0.0, 38.0, 52.0])
+    @Test("Notched displays attach to the top; other displays center in the menu bar", arguments: [0.0, 38.0, 52.0])
     func safeTop(cutout: Double) {
         let screen = CGRect(x: 0, y: 0, width: 1512, height: 982)
         let visible = CGRect(x: 0, y: 60, width: 1512, height: 898) // menu bar 24pt
         let rect = IslandGeometry.surfaceFrame(screen: screen, visible: visible, safeAreaTop: cutout,
                                                size: CGSize(width: 76, height: 28))
         let menuHeight: CGFloat = max(30, CGFloat(cutout), screen.maxY - visible.maxY)
-        let expectedY: CGFloat = screen.maxY - (menuHeight - 28) / 2
+        let expectedY: CGFloat = cutout > 0 ? screen.maxY : screen.maxY - (menuHeight - 28) / 2
         #expect(abs(rect.maxY - expectedY) < 0.001)
-        #expect(abs(rect.midY - (screen.maxY - menuHeight / 2)) < 0.001)
+        #expect(abs(rect.midY - (expectedY - 14)) < 0.001)
         #expect(rect.size == CGSize(width: 76, height: 28))
         #expect(rect.midX == screen.midX)
         #expect(rect.minY >= visible.minY)
@@ -138,7 +148,7 @@ struct IslandGeometryTests {
         let screen = CGRect(x: -1920, y: 100, width: 1920, height: 1080)
         let rect = IslandGeometry.surfaceFrame(screen: screen, visible: screen, safeAreaTop: 38,
                                                size: CGSize(width: 212, height: 36))
-        #expect(rect.maxY == 1175)
+        #expect(rect.maxY == screen.maxY)
         #expect(rect.midX == -960)
     }
     @Test("Host shadow padding and the visible surface have the same anchor")

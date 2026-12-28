@@ -1,4 +1,20 @@
 import Foundation
+import Darwin
+
+enum MacDisplayHardware {
+    // Apple model list: https://support.apple.com/en-us/108052
+    static func hasDynamicIsland(model: String, builtIn: Bool) -> Bool {
+        builtIn && ["Mac17,10", "Mac17,11", "Mac17,12", "Mac17,13"].contains(model)
+    }
+
+    static let modelIdentifier: String = {
+        var length = 0
+        guard sysctlbyname("hw.model", nil, &length, nil, 0) == 0, length > 0 else { return "" }
+        var bytes = [CChar](repeating: 0, count: length)
+        guard sysctlbyname("hw.model", &bytes, &length, nil, 0) == 0 else { return "" }
+        return String(cString: bytes)
+    }()
+}
 
 /// Shared dimensions for the floating surface, its host window, and pointer tracking.
 enum IslandMetrics {
@@ -12,8 +28,10 @@ enum IslandMetrics {
 }
 
 enum IslandGeometry {
-    /// Center the small agent islands in the menu-bar band, not below it.
+    /// Join a physical notch at the screen edge; float in the menu-bar band elsewhere.
     static func topEdge(screen: CGRect, visible: CGRect, safeAreaTop: CGFloat) -> CGFloat {
+        // On built-in notched screens the surface joins the camera housing at the top edge.
+        if safeAreaTop > 0 { return screen.maxY }
         let menuHeight = max(30, safeAreaTop, screen.maxY - visible.maxY)
         return screen.maxY - max(0, (menuHeight - IslandMetrics.compactHeight) / 2)
     }

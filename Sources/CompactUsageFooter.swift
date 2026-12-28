@@ -8,40 +8,46 @@ struct CompactUsageFooter: View {
     var agent: AgentKind? = nil
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
-            if stacked {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text(L("남음", "Left")).foregroundStyle(Palette.muted)
-                        Spacer(minLength: 0)
-                        refresh
+            Group {
+                if stacked {
+                    stackedUsage(now: context.date)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) {
+                            Text(L("남음", "Left")).foregroundStyle(Palette.muted)
+                            agents(now: context.date, alignResetTimes: false)
+                            connect
+                            Spacer(minLength: 0)
+                            refresh
+                        }
+                        stackedUsage(now: context.date)
                     }
-                    agents(now: context.date)
-                    connect
                 }
-                .font(.system(size: 11, design: .monospaced))
-                .padding(.horizontal, 10).padding(.vertical, 8)
-                .background(Palette.surface).clipShape(.rect(cornerRadius: 9))
-            } else {
-            HStack(spacing: 14) {
+            }
+            .font(.system(size: 11, design: .monospaced))
+            .padding(.horizontal, 10)
+            .padding(.vertical, stacked ? 8 : 5)
+            .background(Palette.surface).clipShape(.rect(cornerRadius: 9))
+        }
+    }
+    private func stackedUsage(now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
                 Text(L("남음", "Left")).foregroundStyle(Palette.muted)
-                agents(now: context.date)
-                connect
                 Spacer(minLength: 0)
                 refresh
             }
-            .font(.system(size: 11, design: .monospaced))
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Palette.surface).clipShape(.rect(cornerRadius: 9))
-            }
+            agents(now: now)
+            connect
         }
     }
-    @ViewBuilder private func agents(now: Date) -> some View {
+    @ViewBuilder private func agents(now: Date, alignResetTimes: Bool = true) -> some View {
         if claude.enabled && (agent == nil || agent == .claude) {
-            CompactAgentUsage(agent: .claude, snapshot: claude.snapshot, now: now, showsWeekly: stacked,
+            CompactAgentUsage(agent: .claude, snapshot: claude.snapshot, now: now, alignResetTimes: alignResetTimes,
                               refresh: { claude.reload() })
         }
         if codex.enabled && (agent == nil || agent == .codex) {
-            CompactAgentUsage(agent: .codex, snapshot: codex.snapshot, now: now, showsWeekly: stacked,
+            CompactAgentUsage(agent: .codex, snapshot: codex.snapshot, now: now, alignResetTimes: alignResetTimes,
                               loading: codex.isLoading, error: codex.error, refresh: { codex.refresh() })
         }
     }
@@ -63,12 +69,11 @@ private struct CompactAgentUsage: View {
     let agent: AgentKind
     let snapshot: UsageSnapshot?
     let now: Date
-    let showsWeekly: Bool
+    let alignResetTimes: Bool
     var loading = false
     var error: String? = nil
     let refresh: () -> Void
     private var windows: [UsageWindow] {
-        guard showsWeekly else { return [snapshot?.fiveHourWindow].compactMap { $0 } }
         return Array((snapshot?.windows ?? []).sorted { ($0.durationMinutes ?? 0) < ($1.durationMinutes ?? 0) }.prefix(2))
     }
     var body: some View {
@@ -80,19 +85,19 @@ private struct CompactAgentUsage: View {
             } else {
                 ForEach(windows) { window in
                     if window.id != windows.first?.id { Text("·").foregroundStyle(Palette.muted) }
-                    if window.id == windows.first?.id {
+                    HStack(spacing: 6) {
                         ZStack(alignment: .leading) {
                             Capsule().fill(Color.white.opacity(0.08))
                             Capsule().fill(window.remaining <= 20 ? Palette.low : Palette.muted)
                                 .frame(width: 44 * window.remaining / 100)
-                        }.frame(width: 44, height: 4).accessibilityHidden(true)
-                    }
-                    HStack(spacing: 6) {
+                        }
+                        .frame(width: 44, height: 4)
+                        .accessibilityHidden(true)
                         Text("\(Int(window.remaining))%")
                             .foregroundStyle(window.remaining <= 20 ? Palette.low : .white)
                             .frame(width: 28, alignment: .trailing)
                         Text(shortReset(window)).foregroundStyle(Palette.muted)
-                            .frame(width: 60, alignment: .leading)
+                            .frame(width: alignResetTimes ? 60 : nil, alignment: .leading)
                     }
                     .fixedSize()
                     .help(agent.name + " · " + window.title + L(" 남음 · ", " left · ") + window.resetLabel(now: now))

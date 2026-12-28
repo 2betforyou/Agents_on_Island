@@ -173,6 +173,7 @@ final class AppModel {
         return previewContentHeight > 0 ? previewContentHeight : 440 + notchHeight
     }
     var hostHeight: CGFloat { max(panelHeight, previewHeight) }
+    var compactTopInset: CGFloat = 0
     var attentionCount: Int { sessions.filter { $0.attention != nil }.count }
     var prioritySession: TerminalSession? {
         sessions.filter { $0.attention != nil }.max { left, right in
