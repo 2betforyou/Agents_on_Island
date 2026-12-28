@@ -54,6 +54,7 @@ enum UpdateCheck {
 
 struct UpdateCheckSection: View {
     let installedVersion: String
+    @ObservedObject private var installer = AppUpdater.shared
     @State private var requestID: UUID?
     @State private var checking = false
     @State private var result: UpdateCheck.Result?
@@ -62,6 +63,10 @@ struct UpdateCheckSection: View {
     var body: some View {
         Section(L("업데이트", "Updates")) {
             LabeledContent(L("설치된 버전", "Installed version"), value: installedVersion)
+            Toggle(L("자동으로 업데이트 확인", "Automatically check for updates"), isOn: Binding(
+                get: { installer.automaticallyChecksForUpdates },
+                set: { installer.setAutomaticChecks($0) }
+            ))
             HStack {
                 Button(L("업데이트 확인", "Check for Updates")) {
                     checking = true
@@ -69,7 +74,7 @@ struct UpdateCheckSection: View {
                     result = nil
                     requestID = UUID()
                 }
-                .disabled(checking)
+                .disabled(checking || !installer.canCheckForUpdates)
                 if checking {
                     ProgressView().controlSize(.small)
                         .accessibilityLabel(L("확인 중", "Checking"))
@@ -79,6 +84,10 @@ struct UpdateCheckSection: View {
                 switch result {
                 case .available(let version, let url):
                     Text(L("새 버전 \(version)이 있습니다.", "Version \(version) is available."))
+                    Button(L("다운로드 및 설치…", "Download & Install…")) {
+                        installer.checkForUpdates()
+                    }
+                    .disabled(!installer.canCheckForUpdates)
                     Link(L("릴리즈 열기", "Open Release"), destination: url)
                 case .upToDate:
                     Text(L("최신 버전을 사용 중입니다.", "You're up to date."))
@@ -91,7 +100,10 @@ struct UpdateCheckSection: View {
                     .foregroundStyle(.secondary)
                 Link(L("GitHub 릴리즈 보기", "View GitHub Releases"), destination: UpdateCheck.releases)
             }
+            Text(L("업데이트는 다운로드 후 서명을 확인하고 재시작해 적용합니다. 진행 중인 세션이 있으면 종료 전에 확인합니다.", "Updates are verified after downloading and applied on restart. You'll be asked before closing busy sessions."))
+                .font(.caption).foregroundStyle(.secondary)
         }
+        .onAppear { installer.start() }
         .task(id: requestID) {
             guard requestID != nil else { return }
             do {

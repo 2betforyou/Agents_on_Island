@@ -29,7 +29,7 @@ Requires an **Apple silicon Mac with macOS 14 or later**. Install and sign in to
 3. Press **Control + Option + Space** (⌃⌥Space).
 4. Add a folder, then choose **Terminal**, **Codex**, **Claude**, or **Gemini**.
 
-The current download is ad-hoc signed and has not been notarized by Apple. If macOS blocks it, attempt to open the app, then choose **System Settings → Privacy & Security → Open Anyway**.
+The current download has not been notarized by Apple. If macOS blocks it, attempt to open the app, then choose **System Settings → Privacy & Security → Open Anyway**.
 
 ## The controls you’ll use most
 
@@ -50,7 +50,7 @@ Use **Temp** in the dashboard to start a chat outside your projects. Find comple
 
 Quota displays show **what’s left**. Collapsed islands show the five-hour limit; hover previews and the workspace also show the weekly limit. Codex refreshes every five minutes. Claude updates when a session opened here reports a new reading. Click the agent icon beside a reading to check its age.
 
-For updates, use **Settings → About → Check for Updates**. If an agent won’t start, check its CLI installation, sign-in, and path in **Settings → Agents**.
+For updates, use **Settings → About → Check for Updates**, then **Download & Install**. Updates are verified and applied on restart. If an agent won’t start, check its CLI installation, sign-in, and path in **Settings → Agents**.
 
 [Full user guide](docs/guide.md) · [Report a bug](https://github.com/2betforyou/Agents_on_Island/issues) · [Privacy](PRIVACY.md#english)
 
@@ -59,7 +59,7 @@ Settings and project activity stay on your Mac. Agents run with their own CLI se
 <details>
 <summary>Build from source</summary>
 
-Open NotchAgent.xcodeproj in Xcode, or run:
+Open NotchAgent.xcodeproj in Xcode for a Debug build. Release packaging requires an Apple signing certificate and the update signing key:
 
     bash Scripts/build.sh
     bash Scripts/test.sh

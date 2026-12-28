@@ -19,9 +19,25 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.1.6</string>
+	<string>0.1.7</string>
 	<key>CFBundleVersion</key>
-	<string>22</string>
+	<string>23</string>
+	<key>SUFeedURL</key>
+	<string>https://github.com/2betforyou/Agents_on_Island/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>vqzCjMpv41MWb8qc6voN011lAkrXdfrySVjHg9AKh5Q=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+	<key>SUAutomaticallyUpdate</key>
+	<false/>
+	<key>SUEnableSystemProfiling</key>
+	<false/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SURequireFeedBundleIdentifier</key>
+	<true/>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSRequiresNativeExecution</key>

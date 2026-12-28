@@ -29,7 +29,7 @@ Mac 메뉴바에서 터미널을 바로 열고 Codex, Claude Code, Gemini CLI와
 3. **Control + Option + Space**(⌃⌥Space)를 누릅니다.
 4. 폴더를 추가하고 **Terminal**, **Codex**, **Claude**, **Gemini** 중 하나를 선택합니다.
 
-현재 배포본은 임시 서명 상태이며 Apple 공증이 적용되지 않았습니다. macOS가 실행을 차단하면 앱을 한 번 연 뒤 **시스템 설정 → 개인정보 보호 및 보안 → 확인 없이 열기**를 선택하세요.
+현재 배포본은 Apple 공증이 적용되지 않았습니다. macOS가 실행을 차단하면 앱을 한 번 연 뒤 **시스템 설정 → 개인정보 보호 및 보안 → 확인 없이 열기**를 선택하세요.
 
 ## 자주 쓰는 조작
 
@@ -50,7 +50,7 @@ Mac 메뉴바에서 터미널을 바로 열고 Codex, Claude Code, Gemini CLI와
 
 사용량은 **남은 한도**입니다. 최소화 화면은 5시간 한도를, 호버 미리보기와 작업 화면은 주간 한도도 보여 줍니다. Codex는 5분마다, Claude는 이 앱에서 연 세션이 새 값을 알려줄 때 갱신합니다. 사용량 옆 에이전트 아이콘을 누르면 갱신 시점을 확인할 수 있습니다.
 
-새 버전은 **설정 → 정보 → 업데이트 확인**에서 확인하세요. 에이전트가 실행되지 않으면 CLI 설치·로그인 상태와 **설정 → 에이전트**의 실행 경로를 확인합니다.
+새 버전은 **설정 → 정보 → 업데이트 확인**에서 확인한 뒤 **다운로드 및 설치**로 적용하세요. 서명 검증 후 앱이 다시 실행됩니다. 에이전트가 실행되지 않으면 CLI 설치·로그인 상태와 **설정 → 에이전트**의 실행 경로를 확인합니다.
 
 [전체 사용 가이드](docs/guide.ko.md) · [버그 제보](https://github.com/2betforyou/Agents_on_Island/issues) · [개인정보 처리방침](PRIVACY.md)
 
@@ -59,7 +59,7 @@ Mac 메뉴바에서 터미널을 바로 열고 Codex, Claude Code, Gemini CLI와
 <details>
 <summary>소스에서 빌드하기</summary>
 
-Xcode에서 NotchAgent.xcodeproj를 열거나 다음 명령을 실행합니다.
+로컬 실행은 Xcode에서 NotchAgent.xcodeproj를 열어 Debug로 실행하세요. Release 패키징에는 Apple 서명 인증서와 업데이트 서명키가 필요합니다.
 
     bash Scripts/build.sh
     bash Scripts/test.sh

@@ -85,5 +85,7 @@ if [ "${SKIP_NOTARIZE:-0}" != 1 ]; then
 else
   printf '\n(SKIP_NOTARIZE=1: notarization, stapling and Gatekeeper acceptance were not checked)\n'
 fi
-( cd "$out_dir" && shasum -a 256 "$(basename "$dmg")" "$(basename "$zip")" > SHA256SUMS )
+SPARKLE_BIN_DIR="${SPARKLE_BIN_DIR:-$build_dir/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin}" \
+  bash "$project_dir/Scripts/appcast.sh" "$zip" "$app"
+( cd "$out_dir" && shasum -a 256 "$(basename "$dmg")" "$(basename "$zip")" appcast.xml > SHA256SUMS )
 printf '\n✓ Release artifacts in %s\n' "$out_dir"; ls -l "$out_dir"

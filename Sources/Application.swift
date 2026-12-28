@@ -170,6 +170,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         RunLoop.main.add(activityTimer!, forMode: .common)
         model.usage.start()
         model.claudeUsage.start()
+        AppUpdater.shared.preparePresentation = { [weak self] in self?.collapse(restoringFocus: false) }
+        AppUpdater.shared.start()
         model.restoreSavedSessions()
         if !UserDefaults.standard.bool(forKey: "onboarded") { showWelcome() }
     }

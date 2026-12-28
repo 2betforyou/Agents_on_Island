@@ -181,3 +181,9 @@ Changes to this policy are published in this document and its history in the rep
 ## Contact
 
 For privacy questions or requests, email june295921@gmail.com.
+
+## 앱 업데이트 / App updates
+
+업데이트 확인은 GitHub에 릴리즈 정보와 서명된 피드를 요청합니다. 설치를 선택하면 GitHub에서 ZIP을 내려받고 Sparkle이 서명을 검증한 뒤 앱을 교체합니다. 자동 확인은 설정에서 켤 수 있으며 기본값은 꺼짐입니다. 시스템 프로파일 전송은 비활성화되어 있습니다. 업데이트 요청에는 IP 주소 등 일반적인 HTTPS 연결 정보가 GitHub에 전달됩니다. 프로젝트 경로와 대화 내용은 업데이트 요청에 포함하지 않습니다.
+
+Update checks request release information and a signed feed from GitHub. Selecting installation downloads the ZIP from GitHub; Sparkle verifies signatures and replaces the app. Automatic checks are optional and off by default. System profiling is disabled. GitHub receives ordinary HTTPS connection information, including your IP address. Project paths and conversation content are not included in update requests.

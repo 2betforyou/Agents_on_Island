@@ -1,5 +1,12 @@
 # Third-party notices
 
+## Sparkle
+
+- Upstream: https://github.com/sparkle-project/Sparkle
+- Version: 2.11.1, pinned through Swift Package Manager.
+- License: MIT, with additional bundled component licenses. Full notices are included in Sparkle-LICENSE.txt in the app.
+- Provides signed update verification, installation, and relaunch. The update signing private key is kept in the developer's login keychain and is never bundled with the app.
+
 ## SwiftTerm
 
 - Upstream: https://github.com/migueldeicaza/SwiftTerm

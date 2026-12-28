@@ -19,4 +19,7 @@ ditto --norsrc --noextattr "$app" "$package_dir/Agents on Island.app"
 ditto -c -k --norsrc --noextattr --keepParent "$package_dir/Agents on Island.app" "$archive"
 # Record the file name only, so `shasum -c` works wherever the download lands.
 (cd "$(dirname "$archive")" && shasum -a 256 "$(basename "$archive")" > "$(basename "$archive").sha256")
-printf '\nPackaged %s (local ad-hoc signature, not notarized).\n' "$archive"
+if [ "${NOTCHAGENT_SKIP_APPCAST:-0}" != 1 ]; then
+  bash "$project_dir/Scripts/appcast.sh" "$archive" "$app"
+fi
+printf '\nPackaged %s (Apple certificate signature, not notarized by this script).\n' "$archive"

@@ -32,7 +32,7 @@ If an agent is unavailable, open **Settings → Agents** and check its executabl
 3. Open it. Projects, settings, and restorable sessions come back as before.
 4. If you used **Launch at login**, check that it's still on in **Settings → General**.
 
-Open **Settings → About → Check for Updates** to compare your version with the latest GitHub release. Open the release to download the update.
+Open **Settings → About → Check for Updates** to compare your version with the latest GitHub release. Choose **Download & Install** to verify and install the update, then restart. Versions 0.1.6 and earlier require one manual upgrade to a version with the installer. Automatic checks can be enabled in the same section.
 
 ## The islands
 
@@ -187,7 +187,7 @@ Report bugs in [GitHub Issues](https://github.com/2betforyou/Agents_on_Island/is
 <details>
 <summary>Build, test, and package from source</summary>
 
-Use a full Xcode installation. Dependencies are vendored.
+Use a full Xcode installation. Release packaging needs a valid Apple signing identity and the update signing key. For a local build without those keys, use Xcode’s Debug configuration. SwiftTerm is vendored; Xcode resolves the pinned Sparkle package through Swift Package Manager.
 
 ```sh
 git clone https://github.com/2betforyou/Agents_on_Island.git
